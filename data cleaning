@@ -1,0 +1,77 @@
+# Install required packages
+
+install.packages("readxl")
+install.packages("ggplot2")
+install.packages("dplyr")
+install.packages("quantmod")
+
+library(readxl)
+library(ggplot2)
+library(dplyr)
+library(quantmod)
+
+
+#Import your dataset
+
+data <- read_excel("D:/anshuuu/datalab_export_2026-02-18 11_58_06.xlsx")
+data
+head(data)
+
+
+
+str(data)
+summary(data)
+
+ # Data Cleaning
+
+data$Date <- as.Date(data$Date)
+
+colSums(is.na(data))
+data <- na.omit(data)
+
+# Basic Stock Analysis
+mean(data$Close)
+max(data$High)
+min(data$Low)
+data$Return <- (data$Close - lag(data$Close)) / lag(data$Close)
+head(data)
+
+# Data Visualization
+
+ggplot(data, aes(x=Date, y=Close)) +
+  geom_line(color="blue") +
+  ggtitle("Stock Closing Price Trend") +
+  theme_minimal()
+
+library(ggplot2)
+ggplot(data, aes(x=Date, y=Volume)) +
+  geom_bar(stat="identity", fill="green") +
+  ggtitle("Trading Volume")
+
+data$MA20 <- rollmean(data$Close, 20, fill=NA)
+library(ggplot2)
+install.packages("zoo")   # run once
+library(zoo)
+data$MA20 <- rollmean(data$Close, 20, fill = NA)
+head(data)
+
+
+library(ggplot2)
+
+ggplot(data, aes(x = Date)) +
+  geom_line(aes(y = Close), color = "blue") +
+  geom_line(aes(y = MA20), color = "red") +
+  ggtitle("Moving Average Analysis") +
+  theme_minimal()
+
+install.packages("zoo")
+library(zoo)
+
+data[data$Close == max(data$Close), ]
+data[data$Close == min(data$Close), ]
+
+cor(data[,c("Open","High","Low","Close")])
+
+
+
+
